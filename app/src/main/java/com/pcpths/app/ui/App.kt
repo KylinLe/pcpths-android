@@ -160,18 +160,31 @@ fun App(vm: AppViewModel) {
                         ) { pageCount }
                         val scope = rememberCoroutineScope()
 
-                        // 手势左右滑动 → 底栏选中跟随
+                        // 程序化翻页中：底栏已立即选中目标，动画途经的中间页不得回写底栏
+                        // （否则胶囊会一路乱跳；手势也会与长动画互相干扰）
+                        var programmaticScroll by remember { mutableStateOf(false) }
+
+                        // 手势左右滑动 → 底栏选中跟随（程序化滚动期间不跟随）
                         LaunchedEffect(pagerState) {
                             snapshotFlow { pagerState.currentPage }.collect { page ->
-                                selectedTab = page.coerceIn(0, pageCount - 1)
+                                if (!programmaticScroll) {
+                                    selectedTab = page.coerceIn(0, pageCount - 1)
+                                }
                             }
                         }
 
                         // 统一切标签入口：底栏点击、通知跳转都走这里（详情返回时页面本就停在来源分区，无需滚动）
                         val selectTab: (Int) -> Unit = { index ->
                             detailPath = null
+                            programmaticScroll = true
                             selectedTab = index
-                            scope.launch { pagerState.animateScrollToPage(index) }
+                            scope.launch {
+                                try {
+                                    pagerState.animateScrollToPage(index)
+                                } finally {
+                                    programmaticScroll = false
+                                }
+                            }
                         }
 
                         val visibleNotices =

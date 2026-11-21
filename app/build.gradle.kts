@@ -32,8 +32,8 @@ android {
         applicationId = "com.pcpths.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.3"
+        versionCode = 6
+        versionName = "1.0.4"
     }
 
     // 双渠道（2026-11-21 起）：

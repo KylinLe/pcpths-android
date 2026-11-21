@@ -120,8 +120,20 @@ fun BottomCapsuleBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val listState = rememberLazyListState()
+            // 只在选中项不可见或被裁切时才滚动（并尽量居中）：
+            // 之前每次选中都强制滚到最左，点可见标签时底栏会无谓跳动（抽动）
             LaunchedEffect(selectedIndex) {
-                listState.animateScrollToItem(selectedIndex)
+                val info = listState.layoutInfo
+                val target = info.visibleItemsInfo.firstOrNull { it.index == selectedIndex }
+                val clipped = target != null &&
+                    (target.offset < info.viewportStartOffset ||
+                        target.offset + target.size > info.viewportEndOffset)
+                if (target == null || clipped) {
+                    val viewport = info.viewportEndOffset - info.viewportStartOffset
+                    val itemSize = target?.size ?: 0
+                    val centerOffset = ((viewport - itemSize) / 2).coerceAtLeast(0)
+                    listState.animateScrollToItem(selectedIndex, scrollOffset = -centerOffset)
+                }
             }
             LazyRow(
                 state = listState,
@@ -224,7 +236,8 @@ private fun CapsuleTab(label: String, selected: Boolean, onClick: () -> Unit) {
             color = if (selected) c.paper else c.ink,
             fontSize = 14.sp,
             letterSpacing = 1.sp,
-            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
+            // 字重不随选中变化：避免选中时宽度变化引起相邻标签位移（抽动）
+            fontWeight = FontWeight.Normal
         )
     }
 }
