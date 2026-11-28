@@ -9,7 +9,7 @@
 - **测试仓库**：**KylinLe/pcpths-test**（public，GitHub Pages）——用户专属测试版下载页 https://kylinle.github.io/pcpths-test/。测试页本地文件在项目内 `test-site/` 文件夹（独立 git 仓库，已加入主仓库 .gitignore；每次更新：改 index.html 版本号 + 替换 pcpths-android.apk → 在 test-site 内 commit/push）
 - 正式版：GitHub Releases（v1.0.0 起），安装包固定名 `pcpths-android.apk`
 - 官方下载链接（永远指向最新版）：https://github.com/KylinLe/pcpths-android/releases/latest/download/pcpths-android.apk
-- **双渠道构建（2026-11-21 起）**：prod = 正式版（包名 com.pcpths.app，应用名「普中摄影社」）；beta = 测试版（包名 **com.pcpths.test**，应用名「普中摄影社·测试」）。测试版包名与正式版完全不同，可同时安装共存，测试期间不用卸载正式版。
+- **双渠道构建（2026-11-21 起）**：prod = 正式版（包名 com.pcpths.app，应用名「普中摄影社」）；beta = 测试版（包名 **com.pcpths.test**，应用名「普中摄影社·测试」）。测试版包名与正式版完全不同，可同时安装共存，测试期间不用卸载正式版。**坑（2026-11-28 踩过）**：FileProvider 的 authority 必须用 `${applicationId}.fileprovider` 占位符跟随包名——若两渠道写死同一个 authority，系统会报冲突导致无法并存（症状：卸载其中一个后另一个才能装）。UpdateDownloader 里用 `context.packageName + ".fileprovider"` 与之对应。
 - **国内下载**：因国内 github.com 访问不稳，官网「APP 下载」板块走官网本站 downloads 文件夹（2026-11-14 起）。官网文件名统一 `downloads/pcpths-android.apk`（连字符）。每次发布新版后，需提醒用户让官网智能体同步更新官网 downloads 文件夹里的 APK。
 - **版本校对机制（自动更新检测，约定）**：官网 index.html 的 `<head>` 内藏一行 `<meta name="app-version-code" content="N">`（N = 本 App 的 versionCode，递增整数，不显示不影响内容）。App 每次启动同步后校对：官网 N 大于本机 versionCode → 提示并从 `https://kylinle.github.io/pcpths/downloads/pcpths-android.apk` 下载新版；相等或官网缺失/更小 → 不动作。**检查与下载全程只走官网域名，绝不走 github.com**（国内访问不稳）。每次发布新版后需告知用户新的 versionCode，由用户转告官网智能体同步改 meta 数字 + 替换 APK。
 - **签名密钥**：`keystore/pcpths-release.jks`（密码在 `keystore.properties`，两者均已加入 .gitignore，**切勿删除/外泄**——丢失后无法再更新 App）。Java 17 的 PKCS12 密钥库不支持存储/密钥分开设密码，两者必须相同。
