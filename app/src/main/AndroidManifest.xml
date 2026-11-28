@@ -21,10 +21,12 @@
             </intent-filter>
         </activity>
 
-        <!-- 更新 APK 通过 FileProvider 交给系统安装器 -->
+        <!-- 更新 APK 通过 FileProvider 交给系统安装器。
+             authority 用 ${applicationId} 占位符：正式版/测试版各用自己的包名，
+             否则同名通道冲突导致两版本无法共存安装 -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.pcpths.app.fileprovider"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

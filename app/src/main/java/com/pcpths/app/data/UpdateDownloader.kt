@@ -20,7 +20,9 @@ object UpdateDownloader {
 
     const val APK_URL = "https://kylinle.github.io/pcpths/downloads/pcpths-android.apk"
     const val APK_FILE_NAME = "pcpths-android.apk"
-    private const val AUTHORITY = "com.pcpths.app.fileprovider"
+
+    /** authority 跟随包名（清单里是 ${applicationId}.fileprovider）：正式版与测试版互不冲突 */
+    private fun authority(context: Context) = context.packageName + ".fileprovider"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -72,7 +74,7 @@ object UpdateDownloader {
     fun installIntent(context: Context, file: File): Intent =
         Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(
-                FileProvider.getUriForFile(context, AUTHORITY, file),
+                FileProvider.getUriForFile(context, authority(context), file),
                 "application/vnd.android.package-archive"
             )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
