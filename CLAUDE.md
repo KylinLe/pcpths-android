@@ -97,7 +97,7 @@ adb 在 `~/Library/Android/sdk/platform-tools/adb`。
 
 ## 待办
 
-- [x] 发布：GitHub 仓库（KylinLe/pcpths-android）+ 签名 release APK v1.0.0（2026-11-13）、v1.0.1 首页居中正式版（2026-11-14）、v1.0.2 左右滑动+自动更新检测版（2026-11-14 重发，versionCode 4，版本名不变）、v1.0.3 去上浮动画+翻页详情+长按铃铛看版本（2026-11-14，versionCode 5）
+- [x] 发布：GitHub 仓库（KylinLe/pcpths-android）+ 签名 release APK v1.0.0（2026-11-13）、v1.0.1 首页居中正式版（2026-11-14）、v1.0.2 左右滑动+自动更新检测版（2026-11-14 重发，versionCode 4，版本名不变）、v1.0.3 去上浮动画+翻页详情+长按铃铛看版本（2026-11-14，versionCode 5）、v1.0.4 底栏修复+双版本共存（2026-11-28，versionCode 7）
 - [x] 官网「APP 下载」板块的安卓按钮：因国内 GitHub 访问问题，改为官网本站 downloads 文件夹托管 APK（2026-11-14，由官网智能体执行）
 - [ ] 应用图标已用 logo/AppLogo.png 生成；若 logo 改版，需重新生成图标并升级版本
 - [x] App 端自动更新检测：同步后校对官网 meta 版本号（versionCode 整数比较）→ 大于本机则弹窗（每会话一次）→ OkHttp 下载官网 APK 到 filesDir/update/ → FileProvider 交给系统安装器。需 REQUEST_INSTALL_PACKAGES 权限（已加）；首次更新会走一次系统「允许安装未知应用」授权页。下载失败走 snackbar 提示。
